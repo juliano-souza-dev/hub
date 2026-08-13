@@ -1,0 +1,2 @@
+-- Schema do banco. Começar mínimo (users + kits) e crescer aos poucos.
+-- Ainda vazio de propósito.
