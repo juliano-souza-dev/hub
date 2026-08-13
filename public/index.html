@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Biblioteca pessoal e privada de estudos imersivos de inglês com vídeos, transcrições, connected speech e Anki."
+    />
+    <meta name="theme-color" content="#0d171d" />
+    <title>English Immersion Hub</title>
+    <link rel="stylesheet" href="css/app.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Navegação principal">
+        <button class="brand" type="button" data-nav="home" aria-label="Ir para o início">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span><strong>English</strong><small>Immersion Hub</small></span>
+        </button>
+
+        <nav class="main-nav">
+          <button class="nav-item is-active" type="button" data-nav="home">
+            <span class="nav-icon" aria-hidden="true">⌂</span><span>Início</span>
+          </button>
+          <button class="nav-item" type="button" data-nav="library">
+            <span class="nav-icon" aria-hidden="true">▤</span><span>Biblioteca</span>
+          </button>
+          <button class="nav-item" type="button" data-nav="vocabulary">
+            <span class="nav-icon" aria-hidden="true">Aa</span><span>Vocabulário</span>
+          </button>
+          <button class="nav-item" type="button" data-nav="progress">
+            <span class="nav-icon" aria-hidden="true">↗</span><span>Progresso</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-progress">
+          <div class="mini-label">SEU CICLO ATIVO</div>
+          <div class="weekly-ring" id="sidebarRing" style="--value: 0">
+            <span id="sidebarPercent">0%</span>
+          </div>
+          <p id="sidebarProgressText">Comece pelo diagnóstico.</p>
+        </div>
+
+        <div class="privacy-note">
+          <span class="privacy-dot" aria-hidden="true"></span>
+          <div>
+            <strong>Biblioteca de imersão</strong
+            ><small>Vídeos online reproduzidos pelo YouTube.</small>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-area" id="app">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Abrir menu">
+            ☰
+          </button>
+          <label class="global-search">
+            <span aria-hidden="true">⌕</span>
+            <input
+              id="globalSearch"
+              type="search"
+              placeholder="Buscar kit, frase ou expressão…"
+              autocomplete="off"
+            />
+            <kbd>Ctrl K</kbd>
+          </label>
+          <div class="top-actions">
+            <span class="today-label" id="todayLabel"></span>
+            <div class="profile-chip" title="Progresso salvo neste computador">JS</div>
+          </div>
+        </header>
+
+        <section class="view is-visible" id="homeView" data-view="home">
+          <div class="hero" id="continueHero" style="display: none">
+            <div
+              class="hero-cover"
+              id="heroCover"
+              role="img"
+              aria-label="Capa do estudo atual"
+            ></div>
+            <div class="hero-shade"></div>
+            <div class="hero-copy">
+              <span class="eyebrow">CONTINUE DE ONDE PAROU</span>
+              <h1 id="heroTitle">Sua próxima cena está pronta.</h1>
+              <p id="heroDescription">
+                Treine compreensão, ritmo e vocabulário em uma única experiência.
+              </p>
+              <div class="hero-meta" id="heroMeta"></div>
+              <div class="hero-actions">
+                <button class="primary-button" id="continueButton" type="button">
+                  <span aria-hidden="true">▶</span> Continuar estudo
+                </button>
+                <button class="secondary-button" id="openPlanButton" type="button">
+                  Ver plano
+                </button>
+              </div>
+            </div>
+            <div class="hero-progress-card">
+              <span>PROGRESSO DO KIT</span>
+              <strong id="heroProgress">0%</strong>
+              <div class="progress-track"><i id="heroProgressBar"></i></div>
+              <small id="heroNextStep">Dia 1 · Diagnóstico</small>
+            </div>
+          </div>
+
+          <div class="section-heading stats-heading">
+            <div>
+              <span class="eyebrow dark">VISÃO GERAL</span>
+              <h2>Seu inglês em movimento</h2>
+            </div>
+          </div>
+          <div class="stats-grid">
+            <article class="stat-card">
+              <span class="stat-accent gold"></span><small>Kits disponíveis</small
+              ><strong id="statKits">0</strong>
+              <p>Biblioteca em crescimento</p>
+            </article>
+            <article class="stat-card">
+              <span class="stat-accent teal"></span><small>Frases estudadas</small
+              ><strong id="statCues">0</strong>
+              <p id="statCueDetail">0 dominadas</p>
+            </article>
+            <article class="stat-card">
+              <span class="stat-accent coral"></span><small>Expressões salvas</small
+              ><strong id="statFavorites">0</strong>
+              <p>Seu vocabulário pessoal</p>
+            </article>
+            <article class="stat-card">
+              <span class="stat-accent blue"></span><small>Dias concluídos</small
+              ><strong id="statDays">0</strong>
+              <p id="statDayDetail">Nenhum progresso ainda</p>
+            </article>
+          </div>
+
+          <div class="section-heading" id="libraryAnchor">
+            <div>
+              <span class="eyebrow dark">BIBLIOTECA</span>
+              <h2>Escolha uma história</h2>
+            </div>
+            <div class="filter-pills" role="group" aria-label="Filtrar biblioteca">
+              <button class="filter-pill is-active" type="button" data-filter="all">Todos</button>
+              <button class="filter-pill" type="button" data-filter="active">Em andamento</button>
+              <button class="filter-pill" type="button" data-filter="completed">Concluídos</button>
+            </div>
+          </div>
+          <div class="kit-grid" id="kitGrid"></div>
+        </section>
+
+        <section class="view workspace-view" id="workspaceView" data-view="workspace" hidden>
+          <div class="workspace-header">
+            <button class="back-button" id="backToLibrary" type="button">← Biblioteca</button>
+            <div class="workspace-title">
+              <span class="eyebrow dark" id="workspaceCollection"></span>
+              <h1 id="workspaceTitle"></h1>
+            </div>
+            <button class="day-button" id="markTodayButton" type="button">
+              Concluir dia atual
+            </button>
+          </div>
+
+          <div class="mode-tabs" id="modeTabs" role="tablist" aria-label="Modo de estudo"></div>
+          <p class="mode-description" id="modeDescription"></p>
+
+          <div class="study-layout">
+            <section class="player-column">
+              <div class="video-frame">
+                <video id="studyVideo" preload="metadata" playsinline></video>
+                <div id="youtubePlayer" class="youtube-player" hidden></div>
+                <button
+                  class="youtube-cover"
+                  id="youtubeCover"
+                  type="button"
+                  hidden
+                  aria-label="Reproduzir vídeo"
+                >
+                  <span>▶</span>
+                </button>
+                <div class="bilingual-caption" id="bilingualCaption" hidden aria-live="off">
+                  <strong id="captionEnglish"></strong>
+                  <span id="captionPortuguese"></span>
+                </div>
+                <div class="video-status" id="videoStatus">Original</div>
+              </div>
+              <div class="immer-transport" id="videoTransport" aria-label="Controles do vídeo">
+                <button class="transport-skip" id="videoBackButton" type="button">−5s</button>
+                <button class="transport-play" id="videoPlayButton" type="button">
+                  ▶ Reproduzir
+                </button>
+                <button class="transport-skip" id="videoForwardButton" type="button">+5s</button>
+                <span class="transport-time" id="videoCurrentTime">00:00</span>
+                <input
+                  class="transport-seek"
+                  id="videoSeek"
+                  type="range"
+                  min="0"
+                  max="1000"
+                  value="0"
+                  step="1"
+                  aria-label="Posição do vídeo"
+                />
+                <span class="transport-time" id="videoDuration">00:00</span>
+              </div>
+              <div class="audio-frame" id="audioFrame" hidden>
+                <div class="audio-visual" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <div class="audio-copy">
+                  <span class="eyebrow">ÁUDIO + TEXTO</span>
+                  <strong id="currentAudioCue">Acompanhe cada fala na transcrição.</strong>
+                  <small>Treine compreensão sem depender das imagens.</small>
+                </div>
+                <audio id="studyAudio" preload="metadata"></audio>
+                <div class="audio-transport" aria-label="Controles de áudio">
+                  <button
+                    class="audio-skip"
+                    id="audioBackButton"
+                    type="button"
+                    aria-label="Voltar cinco segundos"
+                  >
+                    −5s
+                  </button>
+                  <button
+                    class="audio-play"
+                    id="audioPlayButton"
+                    type="button"
+                    aria-label="Reproduzir áudio"
+                  >
+                    ▶ Reproduzir
+                  </button>
+                  <button
+                    class="audio-skip"
+                    id="audioForwardButton"
+                    type="button"
+                    aria-label="Avançar cinco segundos"
+                  >
+                    +5s
+                  </button>
+                </div>
+                <div class="audio-timeline">
+                  <span id="audioCurrentTime">00:00</span>
+                  <input
+                    id="audioSeek"
+                    type="range"
+                    min="0"
+                    max="1000"
+                    value="0"
+                    step="1"
+                    aria-label="Posição do áudio"
+                  />
+                  <span id="audioDuration">00:00</span>
+                </div>
+                <label class="audio-volume"
+                  >Volume
+                  <input
+                    id="audioVolume"
+                    type="range"
+                    min="0"
+                    max="1"
+                    value="1"
+                    step="0.05"
+                    aria-label="Volume do áudio"
+                /></label>
+              </div>
+              <div class="player-tools" aria-label="Ferramentas do player">
+                <div class="speed-control">
+                  <span>Velocidade</span>
+                  <button type="button" data-speed="0.75">0.75×</button>
+                  <button type="button" data-speed="0.85">0.85×</button>
+                  <button class="is-active" type="button" data-speed="1">1×</button>
+                </div>
+                <button class="tool-button" id="repeatCueButton" type="button">
+                  ↻ Repetir fala
+                </button>
+                <button class="tool-button" id="loopCueButton" type="button" aria-pressed="false">
+                  ⟲ Loop desligado
+                </button>
+                <button
+                  class="tool-button"
+                  id="translationToggle"
+                  type="button"
+                  aria-pressed="true"
+                >
+                  PT visível
+                </button>
+              </div>
+
+              <section class="shadowing-lab" aria-labelledby="shadowingTitle">
+                <div class="shadowing-heading">
+                  <div>
+                    <span class="eyebrow dark">SPEAKING LAB</span>
+                    <h2 id="shadowingTitle">Shadowing frase a frase</h2>
+                  </div>
+                  <span class="practice-status" id="practiceStatus">Pronto para praticar</span>
+                </div>
+                <div class="practice-video-frame">
+                  <video
+                    id="shadowingVideo"
+                    muted
+                    playsinline
+                    preload="metadata"
+                    aria-label="Vídeo sincronizado para shadowing"
+                  ></video>
+                  <span class="practice-video-badge">VÍDEO SINCRONIZADO</span>
+                </div>
+                <div class="practice-cue" id="practiceCue">Selecione uma fala na transcrição.</div>
+                <div class="practice-controls">
+                  <button
+                    class="practice-button"
+                    id="previousCueButton"
+                    type="button"
+                    aria-label="Fala anterior"
+                  >
+                    ← Anterior
+                  </button>
+                  <button
+                    class="practice-button primary"
+                    id="guidedShadowingButton"
+                    type="button"
+                    aria-pressed="false"
+                  >
+                    ▶ Shadowing guiado
+                  </button>
+                  <button
+                    class="practice-button"
+                    id="nextCueButton"
+                    type="button"
+                    aria-label="Próxima fala"
+                  >
+                    Próxima →
+                  </button>
+                </div>
+                <div class="practice-options">
+                  <label
+                    >Repetições
+                    <select id="repeatCountSelect" aria-label="Número de repetições">
+                      <option value="1">1×</option>
+                      <option value="2">2×</option>
+                      <option value="3" selected>3×</option>
+                      <option value="5">5×</option>
+                    </select></label
+                  >
+                  <label
+                    >Pausa para repetir
+                    <select id="shadowPauseSelect" aria-label="Tempo para repetir">
+                      <option value="1">Curta</option>
+                      <option value="1.5" selected>Normal</option>
+                      <option value="2">Longa</option>
+                    </select></label
+                  >
+                  <button
+                    class="practice-button"
+                    id="blindModeButton"
+                    type="button"
+                    aria-pressed="false"
+                  >
+                    ◉ Modo cego
+                  </button>
+                </div>
+                <div class="recording-zone">
+                  <button class="record-button" id="recordVoiceButton" type="button">
+                    ● Gravar minha voz
+                  </button>
+                  <button class="practice-button" id="playOriginalCueButton" type="button">
+                    ▶ Ouvir original
+                  </button>
+                  <button class="practice-button" id="playRecordingButton" type="button" disabled>
+                    ▶ Ouvir gravação
+                  </button>
+                  <span id="recordingStatus">Grave uma tentativa para comparar.</span>
+                </div>
+              </section>
+
+              <div class="lesson-strip">
+                <div>
+                  <span class="eyebrow dark">SESSÃO ATUAL</span>
+                  <h3 id="currentSessionTitle">Dia 1 · Diagnóstico</h3>
+                  <p id="currentSessionTask"></p>
+                </div>
+                <button class="primary-button compact" id="completeSessionButton" type="button">
+                  Marcar como concluído
+                </button>
+              </div>
+
+              <div class="resource-section">
+                <div class="section-heading compact-heading">
+                  <div>
+                    <span class="eyebrow dark">MATERIAIS</span>
+                    <h2>Continue fora do player</h2>
+                  </div>
+                </div>
+                <div class="resource-grid" id="resourceGrid"></div>
+              </div>
+            </section>
+
+            <aside class="transcript-panel" aria-label="Transcrição sincronizada">
+              <div class="transcript-header">
+                <div>
+                  <span class="eyebrow dark">TRANSCRIÇÃO</span>
+                  <h2>Fala por fala</h2>
+                </div>
+                <span class="sync-badge" id="syncBadge">Sincronizada</span>
+              </div>
+              <label class="transcript-search"
+                ><span aria-hidden="true">⌕</span
+                ><input id="transcriptSearch" type="search" placeholder="Buscar nesta cena…"
+              /></label>
+              <div class="transcript-list" id="transcriptList"></div>
+            </aside>
+          </div>
+
+          <section class="plan-section" id="planSection">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow dark">ROTEIRO</span>
+                <h2 id="planTitle">Plano de estudo</h2>
+              </div>
+              <p>Uma etapa por vez. O progresso fica salvo automaticamente.</p>
+            </div>
+            <div class="study-plan" id="studyPlan"></div>
+          </section>
+        </section>
+
+        <section class="view" id="vocabularyView" data-view="vocabulary" hidden>
+          <div class="page-intro">
+            <div>
+              <span class="eyebrow dark">MINHA COLEÇÃO</span>
+              <h1>Vocabulário vivo</h1>
+              <p>Expressões sempre ligadas à cena, ao áudio e ao contexto em que foram usadas.</p>
+            </div>
+            <div class="intro-number">
+              <strong id="vocabCount">0</strong><span>expressões</span>
+            </div>
+          </div>
+          <div class="vocab-toolbar">
+            <label class="transcript-search wide"
+              ><span aria-hidden="true">⌕</span
+              ><input id="vocabSearch" type="search" placeholder="Buscar expressão ou significado…"
+            /></label>
+            <button class="filter-pill is-active" type="button" id="allVocabButton">Todas</button>
+            <button class="filter-pill" type="button" id="favoriteVocabButton">★ Favoritas</button>
+          </div>
+          <div class="vocab-list" id="vocabList"></div>
+        </section>
+
+        <section class="view" id="progressView" data-view="progress" hidden>
+          <div class="page-intro">
+            <div>
+              <span class="eyebrow dark">EVOLUÇÃO REAL</span>
+              <h1>Seu progresso</h1>
+              <p>
+                Menos volume, mais domínio: acompanhe o que você compreende e consegue produzir.
+              </p>
+            </div>
+            <div class="intro-number">
+              <strong id="overallProgress">0%</strong><span>do percurso</span>
+            </div>
+          </div>
+          <div class="progress-dashboard" id="progressDashboard"></div>
+          <div class="mastery-section">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow dark">DOMÍNIO</span>
+                <h2>Frases por kit</h2>
+              </div>
+            </div>
+            <div id="masteryBars"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
